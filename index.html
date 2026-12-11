@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#141210" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
   <title></title>
   <style>
     :root {
@@ -14,14 +16,11 @@
       --chassis-light: #292520;
       --bezel: #363029;
       --cream: #efe6d5;
-      --cream-dim: rgba(239, 230, 213, 0.56);
+      --cream-dim: rgba(239, 230, 213, 0.52);
       --amber: #e69528;
-      --amber-glow: rgba(230, 149, 40, 0.35);
       --rust: #b85627;
-      --vinyl-black: #0b0b0c;
-      --groove: rgba(255, 255, 255, 0.055);
       --safe-top: env(safe-area-inset-top, 12px);
-      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 14px);
     }
 
     * {
@@ -42,7 +41,6 @@
       overflow: hidden;
     }
 
-    /* Subtle analog texture over chassis */
     body::before {
       content: "";
       position: fixed;
@@ -66,7 +64,7 @@
       left: -135%;
       width: 75%;
       height: 180%;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 244, 218, 0.32) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 244, 218, 0.34) 50%, transparent 80%);
       transform: skewX(-18deg);
       pointer-events: none;
       opacity: 0;
@@ -78,10 +76,10 @@
 
     .swoosh-btn.is-swooshing::after {
       opacity: 1;
-      animation: swooshAnim 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: swooshPass 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes swooshAnim {
+    @keyframes swooshPass {
       0% { left: -135%; opacity: 0.9; }
       100% { left: 165%; opacity: 0; }
     }
@@ -92,87 +90,82 @@
       height: 100%;
       max-width: 520px;
       margin: 0 auto;
-      padding: calc(12px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
-    /* Top Swipeable Song Display (Tap = Play/Pause, Swipe Left/Right = Prev/Next) */
-    .top-swipe-deck {
+    /* Top Interactive Strip: Tap = Play/Pause, Swipe = Prev/Next, Long Tap = Fullscreen Songs */
+    .top-player-strip {
       background-color: var(--chassis-mid);
       border: 2px solid var(--bezel);
       border-radius: 22px;
-      padding: 13px 15px;
+      padding: 14px 16px;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
       touch-action: pan-y;
-      min-height: 92px;
+      min-height: 88px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .swipe-track {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    }
-
-    .swipe-track.slide-left {
-      transform: translateX(-28px);
-      opacity: 0.25;
-    }
-
-    .swipe-track.slide-right {
-      transform: translateX(28px);
-      opacity: 0.25;
-    }
-
-    .deck-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--cream-dim);
-    }
-
-    .led-group {
-      display: inline-flex;
-      align-items: center;
+      justify-content: center;
       gap: 6px;
     }
 
-    .power-led {
-      width: 8px;
-      height: 8px;
+    .strip-inner {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .strip-inner.slide-left {
+      transform: translateX(-26px);
+      opacity: 0.25;
+    }
+
+    .strip-inner.slide-right {
+      transform: translateX(26px);
+      opacity: 0.25;
+    }
+
+    .strip-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .led-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cream-dim);
+    }
+
+    .led-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background-color: #3d362e;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .power-led.live {
+    .led-dot.on {
       background-color: var(--amber);
       box-shadow: 0 0 10px var(--amber);
     }
 
-    .song-display-title {
+    .strip-title {
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin: 6px 0 4px;
       color: var(--cream);
     }
 
-    .song-display-sub {
+    .strip-time-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -181,15 +174,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .swipe-hint {
-      font-size: 10px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--amber);
-      opacity: 0.85;
-    }
-
-    /* Center Vinyl Turntable Area */
+    /* Center Turntable Stage */
     .turntable-stage {
       flex: 1;
       min-height: 0;
@@ -201,107 +186,57 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       position: relative;
     }
 
     .platter-well {
       position: relative;
-      width: min(64vw, 248px);
-      height: min(64vw, 248px);
+      width: min(68vw, 268px);
+      height: min(68vw, 268px);
       border-radius: 50%;
-      background-color: #100e0c;
+      background-color: #0e0c0a;
       border: 3px solid var(--bezel);
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9), 0 10px 26px rgba(0, 0, 0, 0.6);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.92), 0 12px 28px rgba(0, 0, 0, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .vinyl-disc {
-      width: 94%;
-      height: 94%;
+    .vinyl-img {
+      width: 95%;
+      height: 95%;
       border-radius: 50%;
-      background:
-        repeating-radial-gradient(
-          circle at center,
-          var(--vinyl-black) 0px,
-          var(--vinyl-black) 3px,
-          var(--groove) 4px,
-          var(--vinyl-black) 5.5px
-        );
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: spinVinyl 6.5s linear infinite;
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+      animation: spinDisc 7s linear infinite;
       animation-play-state: paused;
     }
 
-    .vinyl-disc.spinning {
+    .vinyl-img.spinning {
       animation-play-state: running;
     }
 
-    @keyframes spinVinyl {
+    @keyframes spinDisc {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
 
-    /* Subtle vinyl sheen highlight */
-    .vinyl-disc::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 35deg,
-        transparent 0deg,
-        rgba(255, 255, 255, 0.08) 45deg,
-        transparent 95deg,
-        transparent 210deg,
-        rgba(255, 255, 255, 0.05) 250deg,
-        transparent 310deg
-      );
-      pointer-events: none;
-    }
-
-    .vinyl-label {
-      width: 36%;
-      height: 36%;
-      border-radius: 50%;
-      background-color: var(--rust);
-      border: 2px solid var(--cream);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-    }
-
-    .vinyl-spindle {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--chassis-dark);
-      border: 1.5px solid var(--cream);
-    }
-
-    /* Retro Tonearm */
     .tonearm {
       position: absolute;
-      top: 10%;
-      right: 9%;
-      width: 68px;
-      height: 112px;
-      transform-origin: 54px 14px;
-      transform: rotate(-18deg);
+      top: 8%;
+      right: 7%;
+      width: 72px;
+      height: 118px;
+      transform-origin: 58px 14px;
+      transform: rotate(-20deg);
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 4;
     }
 
     .tonearm.engaged {
-      transform: rotate(8deg);
+      transform: rotate(9deg);
     }
 
     .tonearm-pivot {
@@ -320,7 +255,7 @@
       top: 15px;
       right: 13px;
       width: 4px;
-      height: 78px;
+      height: 82px;
       background-color: var(--cream);
       border-radius: 99px;
       transform: rotate(16deg);
@@ -338,13 +273,12 @@
       transform: rotate(38deg);
     }
 
-    /* Scrubber Bar */
-    .scrubber-box {
+    .scrubber-wrap {
       width: 100%;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
-    input[type="range"].retro-slider {
+    input[type="range"].retro-range {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
@@ -356,7 +290,7 @@
       cursor: pointer;
     }
 
-    input[type="range"].retro-slider::-webkit-slider-thumb {
+    input[type="range"].retro-range::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 16px;
@@ -367,214 +301,166 @@
       cursor: pointer;
     }
 
-    .time-row {
+    .time-sub {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
       color: var(--cream-dim);
-      margin-top: 5px;
+      margin-top: 6px;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Function Keys Row (Timer, Loop, Shuffle, Tuner, A-B, +-10s) */
-    .fn-strip {
+    /* Even 3-Button Layout for Loop (current song), Shuffle, Timer */
+    .controls-grid-3 {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
-    .fn-key {
+    .mode-btn-3 {
+      height: 54px;
       background-color: var(--chassis-mid);
-      border: 1.5px solid var(--bezel);
-      border-radius: 14px;
+      border: 2px solid var(--bezel);
+      border-radius: 20px;
       color: var(--cream-dim);
-      padding: 8px 3px;
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
-    .fn-key.active {
+    .mode-btn-3.active {
       border-color: var(--amber);
       color: var(--amber);
       background-color: rgba(230, 149, 40, 0.14);
     }
 
-    /* Bottom Hardware Transport & Song Drawer Bar */
-    .hardware-bar {
-      background-color: var(--chassis-mid);
-      border: 2px solid var(--bezel);
-      border-radius: 24px;
-      padding: 8px 10px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    /* Fullscreen Songs Overview (Opened via Long Tap on Top Player) */
+    .fullscreen-songs {
+      position: fixed;
+      inset: 0;
+      background-color: var(--chassis-dark);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      padding: calc(14px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+      gap: 12px;
     }
 
-    .hw-btn {
+    .fullscreen-songs.open {
+      display: flex;
+      animation: fadeScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .fs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fs-icon-btn {
+      width: 44px;
       height: 44px;
       border-radius: 16px;
-      background-color: var(--chassis-light);
-      border: 1.5px solid var(--bezel);
+      background-color: var(--chassis-mid);
+      border: 2px solid var(--bezel);
       color: var(--cream);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-family: inherit;
     }
 
-    .hw-btn.primary {
+    .fs-icon-btn.accent {
       background-color: var(--amber);
       border-color: #f4b24e;
       color: #141210;
-      font-weight: 700;
     }
 
-    /* Song Drawer Sheet (Tracks List, Rename, Delete, Search) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(8, 7, 6, 0.76);
-      backdrop-filter: blur(8px);
-      z-index: 40;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .drawer-backdrop.open {
-      display: flex;
-    }
-
-    .drawer-panel {
-      width: 100%;
-      max-width: 520px;
-      max-height: 78vh;
-      background-color: var(--chassis-mid);
-      border: 2px solid var(--bezel);
-      border-radius: 26px;
-      padding: 16px;
-      margin-bottom: var(--safe-bottom);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      animation: riseUp 0.18s ease-out;
-    }
-
-    @keyframes riseUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .drawer-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--amber);
-    }
-
-    .retro-search {
-      width: 100%;
-      background-color: var(--chassis-dark);
-      border: 1.5px solid var(--bezel);
-      color: var(--cream);
-      padding: 10px 13px;
-      border-radius: 15px;
-      font-family: inherit;
-      font-size: 13.5px;
-      outline: none;
-      user-select: text;
-    }
-
-    .retro-search:focus {
-      border-color: var(--amber);
-    }
-
-    .drawer-list {
+    .fs-list {
+      flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding-right: 2px;
+      gap: 8px;
+      padding-bottom: 12px;
     }
 
-    .drawer-song-row {
+    .fs-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      background-color: var(--chassis-dark);
-      border: 1.5px solid var(--bezel);
-      border-radius: 16px;
+      padding: 12px 14px;
+      background-color: var(--chassis-mid);
+      border: 2px solid var(--bezel);
+      border-radius: 18px;
       cursor: pointer;
     }
 
-    .drawer-song-row.current {
+    .fs-row.playing {
       border-color: var(--amber);
     }
 
-    .drawer-song-main {
+    .fs-song-meta {
       min-width: 0;
       flex: 1;
     }
 
-    .drawer-song-name {
-      font-size: 13.5px;
+    .fs-song-name {
+      font-size: 14.5px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .drawer-song-dur {
+    .fs-song-dur {
       font-size: 11px;
       color: var(--cream-dim);
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
 
-    .mini-act-btn {
+    .fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fs-act-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
       background-color: var(--chassis-light);
-      border: 1px solid var(--bezel);
+      border: 1.5px solid var(--bezel);
       color: var(--cream);
-      border-radius: 11px;
-      padding: 6px 9px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .mini-act-btn.danger {
+    .fs-act-icon.del {
       color: #f27463;
     }
 
-    /* Dialog Modal */
+    /* Dialog */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(6, 5, 4, 0.8);
-      z-index: 60;
+      background-color: rgba(6, 5, 4, 0.82);
+      z-index: 70;
       display: none;
       align-items: center;
       justify-content: center;
@@ -585,28 +471,20 @@
       display: flex;
     }
 
-    .dialog-box {
+    .dialog-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background-color: var(--chassis-mid);
       border: 2px solid var(--bezel);
       border-radius: 24px;
       padding: 18px;
     }
 
-    .dialog-top {
+    .dialog-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-    }
-
-    .dialog-title {
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--amber);
     }
 
     .dialog-input {
@@ -627,7 +505,7 @@
       border-color: var(--amber);
     }
 
-    .dialog-btn {
+    .dialog-confirm {
       width: 100%;
       padding: 11px 14px;
       border-radius: 16px;
@@ -637,37 +515,26 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
       cursor: pointer;
     }
 
-    .dialog-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+    .dialog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    .dialog-opt {
-      width: 100%;
-      padding: 11px 13px;
+    .dialog-chip {
+      padding: 12px 6px;
       border-radius: 15px;
       background-color: var(--chassis-dark);
       border: 1.5px solid var(--bezel);
       color: var(--cream);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .tuner-readout {
       text-align: center;
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--amber);
-      margin: 4px 0 12px;
+      cursor: pointer;
     }
 
     .toast {
@@ -682,9 +549,7 @@
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      z-index: 80;
+      z-index: 90;
       transition: transform 0.18s ease;
     }
 
@@ -697,32 +562,29 @@
 </head>
 <body>
   <div class="deck-shell">
-    <!-- Top Swipeable Song Display: Swipe = Prev/Next Song, Tap = Play/Pause -->
-    <div class="top-swipe-deck" id="topSwipeDeck">
-      <div class="swipe-track" id="swipeTrack">
-        <div class="deck-meta-row">
-          <div class="led-group">
-            <span class="power-led" id="powerLed"></span>
-            <span id="trackCounter">00 / 00</span>
+    <!-- Top Strip: Tap = Play/Pause, Swipe Left/Right = Prev/Next, Long Tap = Fullscreen Songs -->
+    <div class="top-player-strip" id="topPlayerStrip">
+      <div class="strip-inner" id="stripInner">
+        <div class="strip-top-row">
+          <div class="led-state">
+            <span class="led-dot" id="ledDot"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span style="font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;" id="idxBadge">0/0</span>
           </div>
-          <span class="swipe-hint">← SWIPE · TAP ▶/❚❚ →</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6" opacity="0.55"/><polyline points="19 18 13 12 19 6"/></svg>
         </div>
-        <div class="song-display-title" id="songTitleDisplay">KEIN SONG GELADEN</div>
-        <div class="song-display-sub">
-          <span id="songModeReadout">SHUFFLE OFF · LOOP OFF</span>
-          <span id="songDurReadout">0:00</span>
+        <div class="strip-title" id="stripTitle">♪</div>
+        <div class="strip-time-row">
+          <span id="stripElapsed">0:00</span>
+          <span id="stripTotal">0:00</span>
         </div>
       </div>
     </div>
 
-    <!-- Center Rotating Vinyl Turntable -->
+    <!-- Center Turntable with Realistic Vinyl Record -->
     <div class="turntable-stage">
       <div class="platter-well">
-        <div class="vinyl-disc" id="vinylDisc">
-          <div class="vinyl-label">
-            <div class="vinyl-spindle"></div>
-          </div>
-        </div>
+        <img id="vinylCanvasImg" class="vinyl-img" alt="" />
         <div class="tonearm" id="tonearm">
           <div class="tonearm-pivot"></div>
           <div class="tonearm-rod"></div>
@@ -730,77 +592,141 @@
         </div>
       </div>
 
-      <div class="scrubber-box">
-        <input type="range" id="seekBar" class="retro-slider" min="0" max="1000" value="0" />
-        <div class="time-row">
-          <span id="curTimeEl">0:00</span>
-          <span id="durTimeEl">0:00</span>
+      <div class="scrubber-wrap">
+        <input type="range" id="seekBar" class="retro-range" min="0" max="1000" value="0" />
+        <div class="time-sub">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
         </div>
       </div>
     </div>
 
-    <!-- Extra Functions Strip -->
-    <div class="fn-strip">
-      <button class="fn-key swoosh-btn" id="timerKey">TIMER</button>
-      <button class="fn-key swoosh-btn" id="loopKey">LOOP</button>
-      <button class="fn-key swoosh-btn" id="shuffleKey">SHUFFLE</button>
-      <button class="fn-key swoosh-btn" id="tunerKey">1.00X</button>
-      <button class="fn-key swoosh-btn" id="abKey">A-B</button>
-      <button class="fn-key swoosh-btn" id="jumpKey">±10S</button>
-    </div>
-
-    <!-- Bottom Hardware Bar (Prev, Play/Pause, + Import, Next, Song List Drawer) -->
-    <div class="hardware-bar">
-      <button class="hw-btn swoosh-btn" id="prevBtn" aria-label="Vorheriger Song">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="3" height="16"/></svg>
+    <!-- Even 3-Button Layout: Loop (Current Song), Shuffle, Timer -->
+    <div class="controls-grid-3">
+      <button class="mode-btn-3 swoosh-btn" id="loopSongBtn" aria-label="Loop">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span id="loopBadge">1</span>
       </button>
 
-      <button class="hw-btn primary swoosh-btn" id="playBtn" aria-label="Play/Pause"></button>
+      <button class="mode-btn-3 swoosh-btn" id="shuffleBtn" aria-label="Shuffle">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
 
-      <label class="hw-btn swoosh-btn" aria-label="Import">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <button class="mode-btn-3 swoosh-btn" id="timerBtn" aria-label="Timer">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="10" y1="2" x2="14" y2="2"/></svg>
+        <span id="timerBadge"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Songs Overview (Long Tap on Top Player) -->
+  <section class="fullscreen-songs" id="fullscreenSongs">
+    <div class="fs-bar">
+      <button class="fs-icon-btn swoosh-btn" id="closeFsBtn" aria-label="Zurück">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span style="font-size:13px;font-weight:700;color:var(--amber);" id="fsCount">0</span>
+      <label class="fs-icon-btn accent swoosh-btn" aria-label="Hinzufügen">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <input id="filePicker" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple />
       </label>
-
-      <button class="hw-btn swoosh-btn" id="nextBtn" aria-label="Nächster Song">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16" y="4" width="3" height="16"/></svg>
-      </button>
-
-      <button class="hw-btn swoosh-btn" id="openSongsDrawerBtn" aria-label="Songs">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
     </div>
-  </div>
+    <div class="fs-list" id="fsList"></div>
+  </section>
 
-  <!-- Songs Drawer (Flat song list for selection, rename, delete, search) -->
-  <div class="drawer-backdrop" id="drawerBackdrop">
-    <div class="drawer-panel" onclick="event.stopPropagation()">
-      <div class="drawer-head">
-        <span class="drawer-title" id="drawerCountTitle">SONGS (0)</span>
-        <button class="mini-act-btn swoosh-btn" id="closeDrawerBtn">SCHLIESSEN</button>
-      </div>
-      <input type="text" id="songSearch" class="retro-search" placeholder="Song suchen..." />
-      <div class="drawer-list" id="drawerList"></div>
-    </div>
-  </div>
-
-  <!-- Dialog for Timer, Tuner, Jump, Rename -->
+  <!-- Dialog for Rename & Timer -->
   <div class="dialog-backdrop" id="dialogBackdrop">
-    <div class="dialog-box" onclick="event.stopPropagation()">
-      <div class="dialog-top">
-        <span class="dialog-title" id="dialogTitle"></span>
-        <button class="mini-act-btn swoosh-btn" id="closeDialogBtn">✕</button>
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-head">
+        <span style="font-size:12px;font-weight:700;color:var(--amber);" id="dialogLabel"></span>
+        <button class="fs-act-icon swoosh-btn" id="closeDialogBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div id="dialogBody"></div>
+      <div id="dialogContent"></div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast">✓</div>
   <audio id="audio" playsinline preload="metadata"></audio>
 
   <script>
-    const RetroStore = (() => {
-      const DB_NAME = "retro_vinyl_deck_v1";
+    // Render a crisp, realistic vinyl record image onto an <img> data URL
+    (function buildRealisticVinylImage() {
+      const size = 600;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size / 2 - 4;
+
+      // Outer vinyl body
+      const baseGrad = ctx.createRadialGradient(cx, cy, r * 0.25, cx, cy, r);
+      baseGrad.addColorStop(0, "#19191b");
+      baseGrad.addColorStop(0.55, "#0d0d0f");
+      baseGrad.addColorStop(0.95, "#080809");
+      baseGrad.addColorStop(1, "#2a2622");
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = baseGrad;
+      ctx.fill();
+
+      // Fine micro-grooves across record surface
+      for (let rad = r * 0.36; rad < r * 0.96; rad += 2.2) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        const alpha = (Math.sin(rad * 0.4) * 0.5 + 0.5) * 0.09 + 0.03;
+        ctx.strokeStyle = `rgba(255, 250, 240, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Asymmetric vinyl sheen / specular reflection arc
+      const sheen = ctx.createLinearGradient(0, 0, size, size);
+      sheen.addColorStop(0, "rgba(255, 245, 220, 0.14)");
+      sheen.addColorStop(0.32, "rgba(255, 245, 220, 0.01)");
+      sheen.addColorStop(0.68, "rgba(255, 245, 220, 0.0)");
+      sheen.addColorStop(1, "rgba(255, 245, 220, 0.10)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = sheen;
+      ctx.fill();
+
+      // Vintage center label
+      const labelR = r * 0.34;
+      const labelGrad = ctx.createRadialGradient(cx, cy, labelR * 0.1, cx, cy, labelR);
+      labelGrad.addColorStop(0, "#cc632d");
+      labelGrad.addColorStop(0.82, "#a8491d");
+      labelGrad.addColorStop(1, "#7d3312");
+      ctx.beginPath();
+      ctx.arc(cx, cy, labelR, 0, Math.PI * 2);
+      ctx.fillStyle = labelGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, labelR - 4, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(239, 230, 213, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Center spindle hole
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#141210";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(239, 230, 213, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      document.getElementById("vinylCanvasImg").src = c.toDataURL("image/png");
+    })();
+
+    const VinylStore = (() => {
+      const DB_NAME = "vinyl_deck_v4";
       const STORE = "tracks";
       let db = null;
 
@@ -863,61 +789,46 @@
     const state = {
       tracks: [],
       currentId: null,
+      loopCurrent: false, // Loop only the currently selected song
       shuffle: false,
-      loopMode: "off", // 'off' | 'all' | 'one'
-      tunerRate: 1.0,
-      abStart: null,
-      abEnd: null,
       sleepTimer: null,
-      sleepMinutes: 0,
-      search: ""
+      sleepMins: 0
     };
 
     const audio = document.getElementById("audio");
     const filePicker = document.getElementById("filePicker");
 
-    const topSwipeDeck = document.getElementById("topSwipeDeck");
-    const swipeTrack = document.getElementById("swipeTrack");
-    const powerLed = document.getElementById("powerLed");
-    const trackCounter = document.getElementById("trackCounter");
-    const songTitleDisplay = document.getElementById("songTitleDisplay");
-    const songModeReadout = document.getElementById("songModeReadout");
-    const songDurReadout = document.getElementById("songDurReadout");
+    const topPlayerStrip = document.getElementById("topPlayerStrip");
+    const stripInner = document.getElementById("stripInner");
+    const ledDot = document.getElementById("ledDot");
+    const idxBadge = document.getElementById("idxBadge");
+    const stripTitle = document.getElementById("stripTitle");
+    const stripElapsed = document.getElementById("stripElapsed");
+    const stripTotal = document.getElementById("stripTotal");
 
-    const vinylDisc = document.getElementById("vinylDisc");
+    const vinylImg = document.getElementById("vinylImg") || document.getElementById("vinylCanvasImg");
     const tonearm = document.getElementById("tonearm");
     const seekBar = document.getElementById("seekBar");
-    const curTimeEl = document.getElementById("curTimeEl");
-    const durTimeEl = document.getElementById("durTimeEl");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
 
-    const timerKey = document.getElementById("timerKey");
-    const loopKey = document.getElementById("loopKey");
-    const shuffleKey = document.getElementById("shuffleKey");
-    const tunerKey = document.getElementById("tunerKey");
-    const abKey = document.getElementById("abKey");
-    const jumpKey = document.getElementById("jumpKey");
+    const loopSongBtn = document.getElementById("loopSongBtn");
+    const loopBadge = document.getElementById("loopBadge");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const timerBtn = document.getElementById("timerBtn");
+    const timerBadge = document.getElementById("timerBadge");
 
-    const prevBtn = document.getElementById("prevBtn");
-    const playBtn = document.getElementById("playBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const openSongsDrawerBtn = document.getElementById("openSongsDrawerBtn");
-
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const drawerCountTitle = document.getElementById("drawerCountTitle");
-    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
-    const songSearch = document.getElementById("songSearch");
-    const drawerList = document.getElementById("drawerList");
+    const fullscreenSongs = document.getElementById("fullscreenSongs");
+    const closeFsBtn = document.getElementById("closeFsBtn");
+    const fsCount = document.getElementById("fsCount");
+    const fsList = document.getElementById("fsList");
 
     const dialogBackdrop = document.getElementById("dialogBackdrop");
-    const dialogTitle = document.getElementById("dialogTitle");
-    const dialogBody = document.getElementById("dialogBody");
+    const dialogLabel = document.getElementById("dialogLabel");
+    const dialogContent = document.getElementById("dialogContent");
     const closeDialogBtn = document.getElementById("closeDialogBtn");
     const toastEl = document.getElementById("toast");
 
-    const PLAY_SVG = `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
-    const PAUSE_SVG = `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
-
-    // Swoosh animation for all .swoosh-btn elements
     document.addEventListener("pointerdown", (e) => {
       const btn = e.target.closest(".swoosh-btn");
       if (!btn) return;
@@ -932,7 +843,7 @@
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
-    function fmtTime(sec) {
+    function fmt(sec) {
       if (!isFinite(sec) || sec < 0) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60).toString().padStart(2, "0");
@@ -940,11 +851,11 @@
     }
 
     let toastTimer;
-    function toast(msg) {
-      toastEl.textContent = msg;
+    function flash(symbol = "✓") {
+      toastEl.textContent = symbol;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1100);
     }
 
     function esc(s) {
@@ -953,12 +864,12 @@
       }[m]));
     }
 
-    function currentTrack() {
+    function getCurrent() {
       return state.tracks.find(t => t.id === state.currentId) || null;
     }
 
-    function persistTrack(t) {
-      RetroStore.putTrack({
+    function saveTrackRecord(t) {
+      VinylStore.putTrack({
         id: t.id,
         title: t.title,
         duration: t.duration || 0,
@@ -967,178 +878,177 @@
       });
     }
 
-    function animateSwipe(dir) {
-      swipeTrack.classList.remove("slide-left", "slide-right");
-      void swipeTrack.offsetWidth;
-      swipeTrack.classList.add(dir === "next" ? "slide-left" : "slide-right");
-      setTimeout(() => {
-        swipeTrack.classList.remove("slide-left", "slide-right");
-      }, 190);
+    function slideStrip(dir) {
+      stripInner.classList.remove("slide-left", "slide-right");
+      void stripInner.offsetWidth;
+      stripInner.classList.add(dir === "next" ? "slide-left" : "slide-right");
+      setTimeout(() => stripInner.classList.remove("slide-left", "slide-right"), 190);
     }
 
-    function playTrackById(id, dir = null) {
+    function selectAndPlay(id, dir = null) {
       const t = state.tracks.find(x => x.id === id);
       if (!t) return;
-      if (dir) animateSwipe(dir);
-
-      state.abStart = null;
-      state.abEnd = null;
-      abKey.classList.remove("active");
-      abKey.textContent = "A-B";
-
+      if (dir) slideStrip(dir);
       state.currentId = t.id;
       audio.src = t.url;
-      audio.playbackRate = state.tunerRate;
       audio.play().catch(() => {});
-      syncDeckUI();
-      if (drawerBackdrop.classList.contains("open")) renderDrawerList();
+      syncUI();
+      if (fullscreenSongs.classList.contains("open")) renderFullscreenSongs();
     }
 
     function togglePlay() {
       if (!state.currentId) {
-        if (state.tracks.length > 0) playTrackById(state.tracks[0].id);
+        if (state.tracks.length > 0) selectAndPlay(state.tracks[0].id);
         return;
       }
       if (audio.paused) audio.play();
       else audio.pause();
     }
 
-    function nextSong(auto = false) {
+    function nextTrack(auto = false) {
       if (!state.tracks.length) return;
-      if (auto && state.loopMode === "one") {
+      // Loop applies strictly to the currently selected song
+      if (state.loopCurrent) {
         audio.currentTime = 0;
         audio.play();
         return;
       }
-      if (state.shuffle && state.tracks.length > 1) {
+      if (!auto && state.shuffle && state.tracks.length > 1) {
         const pool = state.tracks.filter(x => x.id !== state.currentId);
-        playTrackById(pool[Math.floor(Math.random() * pool.length)].id, "next");
+        selectAndPlay(pool[Math.floor(Math.random() * pool.length)].id, "next");
         return;
       }
       const idx = state.tracks.findIndex(x => x.id === state.currentId);
       if (idx + 1 < state.tracks.length) {
-        playTrackById(state.tracks[idx + 1].id, "next");
-      } else if (state.loopMode === "all") {
-        playTrackById(state.tracks[0].id, "next");
+        selectAndPlay(state.tracks[idx + 1].id, "next");
+      } else if (state.shuffle && state.tracks.length > 1) {
+        const pool = state.tracks.filter(x => x.id !== state.currentId);
+        selectAndPlay(pool[Math.floor(Math.random() * pool.length)].id, "next");
       } else {
         audio.pause();
         audio.currentTime = 0;
-        syncDeckUI();
+        syncUI();
       }
     }
 
-    function prevSong() {
+    function prevTrack() {
       if (!state.tracks.length) return;
       if (audio.currentTime > 3) {
         audio.currentTime = 0;
         return;
       }
       const idx = state.tracks.findIndex(x => x.id === state.currentId);
-      const targetIdx = idx > 0 ? idx - 1 : state.tracks.length - 1;
-      playTrackById(state.tracks[targetIdx].id, "prev");
+      const target = idx > 0 ? idx - 1 : state.tracks.length - 1;
+      selectAndPlay(state.tracks[target].id, "prev");
     }
 
-    function syncDeckUI() {
-      const t = currentTrack();
-      const isPlaying = !audio.paused && !!t;
+    function syncUI() {
+      const t = getCurrent();
+      const playing = !audio.paused && !!t;
       const idx = t ? state.tracks.findIndex(x => x.id === t.id) + 1 : 0;
 
-      powerLed.classList.toggle("live", isPlaying);
-      vinylDisc.classList.toggle("spinning", isPlaying);
-      tonearm.classList.toggle("engaged", isPlaying || (!!t && audio.currentTime > 0));
-      playBtn.innerHTML = isPlaying ? PAUSE_SVG : PLAY_SVG;
+      ledDot.classList.toggle("on", playing);
+      vinylImg.classList.toggle("spinning", playing);
+      tonearm.classList.toggle("engaged", playing || (!!t && audio.currentTime > 0));
 
-      trackCounter.textContent = `${String(idx).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")}`;
-      songTitleDisplay.textContent = t ? t.title : "KEIN SONG GELADEN";
+      idxBadge.textContent = `${idx}/${state.tracks.length}`;
+      stripTitle.textContent = t ? t.title : "♪";
       const total = audio.duration || (t ? t.duration : 0) || 0;
-      songDurReadout.textContent = fmtTime(total);
-      durTimeEl.textContent = fmtTime(total);
+      stripTotal.textContent = fmt(total);
+      durTime.textContent = fmt(total);
 
-      const loopLabel = state.loopMode === "one" ? "LOOP 1" : (state.loopMode === "all" ? "LOOP ALL" : "LOOP OFF");
-      songModeReadout.textContent = `${state.shuffle ? "SHUFFLE ON" : "SHUFFLE OFF"} · ${loopLabel}`;
-
-      shuffleKey.classList.toggle("active", state.shuffle);
-      loopKey.classList.toggle("active", state.loopMode !== "off");
-      loopKey.textContent = state.loopMode === "one" ? "LOOP 1" : (state.loopMode === "all" ? "LOOP ALL" : "LOOP");
-      tunerKey.textContent = `${state.tunerRate.toFixed(2)}X`;
-      tunerKey.classList.toggle("active", state.tunerRate !== 1.0);
-      timerKey.classList.toggle("active", state.sleepMinutes > 0);
-      timerKey.textContent = state.sleepMinutes > 0 ? `${state.sleepMinutes}M` : "TIMER";
+      loopSongBtn.classList.toggle("active", state.loopCurrent);
+      loopBadge.textContent = state.loopCurrent ? "1 ✓" : "1";
+      shuffleBtn.classList.toggle("active", state.shuffle);
+      timerBtn.classList.toggle("active", state.sleepMins > 0);
+      timerBadge.textContent = state.sleepMins > 0 ? `${state.sleepMins}m` : "";
     }
 
-    // Swipe Left/Right on Top Deck to Change Song; Tap to Play/Pause
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-    let didSwipe = false;
+    // Top Strip: Tap = Play/Pause, Swipe Left/Right = Prev/Next, Long Tap = Open Fullscreen Songs
+    let pStartX = 0;
+    let pStartY = 0;
+    let swiped = false;
+    let longTapTimer = null;
+    let longTapped = false;
 
-    topSwipeDeck.addEventListener("pointerdown", (e) => {
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      didSwipe = false;
+    topPlayerStrip.addEventListener("pointerdown", (e) => {
+      pStartX = e.clientX;
+      pStartY = e.clientY;
+      swiped = false;
+      longTapped = false;
+      clearTimeout(longTapTimer);
+      longTapTimer = setTimeout(() => {
+        if (!swiped) {
+          longTapped = true;
+          openFullscreenSongs();
+        }
+      }, 480);
     });
 
-    topSwipeDeck.addEventListener("pointermove", (e) => {
-      const dx = e.clientX - pointerStartX;
-      const dy = e.clientY - pointerStartY;
-      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3 && !didSwipe) {
-        didSwipe = true;
-        if (dx < 0) nextSong(false);
-        else prevSong();
+    topPlayerStrip.addEventListener("pointermove", (e) => {
+      const dx = e.clientX - pStartX;
+      const dy = e.clientY - pStartY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3 && !swiped) {
+        swiped = true;
+        clearTimeout(longTapTimer);
+        if (dx < 0) nextTrack(false);
+        else prevTrack();
       }
     });
 
-    topSwipeDeck.addEventListener("click", () => {
-      if (!didSwipe) togglePlay();
+    topPlayerStrip.addEventListener("pointerup", () => clearTimeout(longTapTimer));
+    topPlayerStrip.addEventListener("pointercancel", () => clearTimeout(longTapTimer));
+
+    topPlayerStrip.addEventListener("click", () => {
+      if (!swiped && !longTapped) togglePlay();
     });
 
-    // Songs Drawer
-    function openDrawer() {
-      renderDrawerList();
-      drawerBackdrop.classList.add("open");
-      setTimeout(() => songSearch.focus(), 40);
+    // Fullscreen Songs Overview
+    function openFullscreenSongs() {
+      renderFullscreenSongs();
+      fullscreenSongs.classList.add("open");
     }
 
-    function closeDrawer() {
-      drawerBackdrop.classList.remove("open");
+    function closeFullscreenSongs() {
+      fullscreenSongs.classList.remove("open");
     }
 
-    function renderDrawerList() {
-      const q = state.search.toLowerCase().trim();
-      const list = state.tracks.filter(t => !q || t.title.toLowerCase().includes(q));
-      drawerCountTitle.textContent = `SONGS (${list.length})`;
-      drawerList.innerHTML = "";
+    closeFsBtn.onclick = closeFullscreenSongs;
 
-      if (!list.length) {
-        drawerList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--cream-dim);font-size:12px;">KEINE SONGS</div>`;
+    function renderFullscreenSongs() {
+      fsCount.textContent = `${state.tracks.length}`;
+      fsList.innerHTML = "";
+
+      if (!state.tracks.length) {
+        fsList.innerHTML = `<div style="text-align:center;padding:40px;color:var(--cream-dim);font-size:20px;">+</div>`;
         return;
       }
 
-      list.forEach(t => {
+      state.tracks.forEach(t => {
         const row = document.createElement("div");
-        row.className = "drawer-song-row" + (t.id === state.currentId ? " current" : "");
+        row.className = "fs-row" + (t.id === state.currentId ? " playing" : "");
         row.onclick = () => {
-          playTrackById(t.id);
-          closeDrawer();
+          selectAndPlay(t.id);
+          closeFullscreenSongs();
         };
 
-        const main = document.createElement("div");
-        main.className = "drawer-song-main";
-        main.innerHTML = `<div class="drawer-song-name">${esc(t.title)}</div><div class="drawer-song-dur">${fmtTime(t.duration)}</div>`;
+        const meta = document.createElement("div");
+        meta.className = "fs-song-meta";
+        meta.innerHTML = `<div class="fs-song-name">${esc(t.title)}</div><div class="fs-song-dur">${fmt(t.duration)}</div>`;
 
         const acts = document.createElement("div");
-        acts.style.display = "flex";
-        acts.style.gap = "5px";
+        acts.className = "fs-actions";
         acts.onclick = (ev) => ev.stopPropagation();
 
-        const ren = document.createElement("button");
-        ren.className = "mini-act-btn swoosh-btn";
-        ren.textContent = "REN";
-        ren.onclick = () => openRenameDialog(t.id);
+        const renBtn = document.createElement("button");
+        renBtn.className = "fs-act-icon swoosh-btn";
+        renBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+        renBtn.onclick = () => openRenameModal(t.id);
 
-        const del = document.createElement("button");
-        del.className = "mini-act-btn danger swoosh-btn";
-        del.textContent = "DEL";
-        del.onclick = async () => {
+        const delBtn = document.createElement("button");
+        delBtn.className = "fs-act-icon del swoosh-btn";
+        delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+        delBtn.onclick = async () => {
           if (state.currentId === t.id) {
             audio.pause();
             audio.src = "";
@@ -1146,23 +1056,23 @@
           }
           URL.revokeObjectURL(t.url);
           state.tracks = state.tracks.filter(x => x.id !== t.id);
-          await RetroStore.removeTrack(t.id);
-          syncDeckUI();
-          renderDrawerList();
-          toast("GELÖSCHT");
+          await VinylStore.removeTrack(t.id);
+          syncUI();
+          renderFullscreenSongs();
+          flash("✕");
         };
 
-        acts.append(ren, del);
-        row.append(main, acts);
-        drawerList.appendChild(row);
+        acts.append(renBtn, delBtn);
+        row.append(meta, acts);
+        fsList.appendChild(row);
       });
     }
 
     // Dialogs
-    function openDialog(title, buildFn) {
-      dialogTitle.textContent = title;
-      dialogBody.innerHTML = "";
-      buildFn(dialogBody);
+    function openDialog(label, renderFn) {
+      dialogLabel.textContent = label;
+      dialogContent.innerHTML = "";
+      renderFn(dialogContent);
       dialogBackdrop.classList.add("open");
     }
 
@@ -1172,245 +1082,146 @@
 
     closeDialogBtn.onclick = closeDialog;
     dialogBackdrop.onclick = closeDialog;
-    openSongsDrawerBtn.onclick = openDrawer;
-    closeDrawerBtn.onclick = closeDrawer;
-    drawerBackdrop.onclick = closeDrawer;
 
-    songSearch.oninput = () => {
-      state.search = songSearch.value;
-      renderDrawerList();
-    };
-
-    function openRenameDialog(trackId) {
-      const t = state.tracks.find(x => x.id === trackId);
+    function openRenameModal(id) {
+      const t = state.tracks.find(x => x.id === id);
       if (!t) return;
-      openDialog("UMBENENNEN", (body) => {
+      openDialog("✎", (box) => {
         const inp = document.createElement("input");
         inp.className = "dialog-input";
         inp.value = t.title;
 
-        const btn = document.createElement("button");
-        btn.className = "dialog-btn swoosh-btn";
-        btn.textContent = "SPEICHERN";
-        btn.onclick = () => {
-          const val = inp.value.trim();
-          if (!val) return;
-          t.title = val;
-          persistTrack(t);
+        const ok = document.createElement("button");
+        ok.className = "dialog-confirm swoosh-btn";
+        ok.textContent = "✓";
+        ok.onclick = () => {
+          const v = inp.value.trim();
+          if (!v) return;
+          t.title = v;
+          saveTrackRecord(t);
           closeDialog();
-          syncDeckUI();
-          renderDrawerList();
-          toast("GESPEICHERT");
+          syncUI();
+          renderFullscreenSongs();
+          flash("✓");
         };
 
-        body.append(inp, btn);
+        box.append(inp, ok);
         setTimeout(() => { inp.focus(); inp.select(); }, 40);
       });
     }
 
-    // Timer Function
-    timerKey.onclick = () => {
-      openDialog("TIMER", (body) => {
-        const list = document.createElement("div");
-        list.className = "dialog-list";
-        [0, 10, 20, 30, 60].forEach(mins => {
+    loopSongBtn.onclick = () => {
+      state.loopCurrent = !state.loopCurrent;
+      syncUI();
+      flash(state.loopCurrent ? "↻ 1" : "↻ ✕");
+    };
+
+    shuffleBtn.onclick = () => {
+      state.shuffle = !state.shuffle;
+      syncUI();
+      flash(state.shuffle ? "⇄ ✓" : "⇄ ✕");
+    };
+
+    timerBtn.onclick = () => {
+      openDialog("⏱", (box) => {
+        const grid = document.createElement("div");
+        grid.className = "dialog-grid";
+        [0, 10, 15, 20, 30, 60].forEach(m => {
           const b = document.createElement("button");
-          b.className = "dialog-opt swoosh-btn";
-          b.textContent = mins === 0 ? "AUS" : `${mins} MINUTEN`;
+          b.className = "dialog-chip swoosh-btn";
+          b.textContent = m === 0 ? "✕" : `${m}m`;
           b.onclick = () => {
             clearTimeout(state.sleepTimer);
-            state.sleepMinutes = mins;
-            if (mins > 0) {
+            state.sleepMins = m;
+            if (m > 0) {
               state.sleepTimer = setTimeout(() => {
                 audio.pause();
-                state.sleepMinutes = 0;
-                syncDeckUI();
-              }, mins * 60 * 1000);
+                state.sleepMins = 0;
+                syncUI();
+              }, m * 60 * 1000);
             }
             closeDialog();
-            syncDeckUI();
-            toast(mins === 0 ? "TIMER AUS" : `TIMER ${mins}M`);
+            syncUI();
+            flash(m === 0 ? "⏱ ✕" : `⏱ ${m}m`);
           };
-          list.appendChild(b);
+          grid.appendChild(b);
         });
-        body.appendChild(list);
+        box.appendChild(grid);
       });
     };
 
-    // Tuner Function (Speed / Pitch)
-    tunerKey.onclick = () => {
-      openDialog("TUNER", (body) => {
-        const readout = document.createElement("div");
-        readout.className = "tuner-readout";
-        readout.textContent = `${state.tunerRate.toFixed(2)}X`;
-
-        const slider = document.createElement("input");
-        slider.type = "range";
-        slider.className = "retro-slider";
-        slider.min = 0.75;
-        slider.max = 1.5;
-        slider.step = 0.05;
-        slider.value = state.tunerRate;
-        slider.style.marginBottom = "14px";
-
-        slider.oninput = () => {
-          state.tunerRate = parseFloat(slider.value);
-          audio.playbackRate = state.tunerRate;
-          readout.textContent = `${state.tunerRate.toFixed(2)}X`;
-          syncDeckUI();
-        };
-
-        const rst = document.createElement("button");
-        rst.className = "dialog-btn swoosh-btn";
-        rst.textContent = "RESET 1.00X";
-        rst.onclick = () => {
-          state.tunerRate = 1.0;
-          audio.playbackRate = 1.0;
-          slider.value = 1.0;
-          readout.textContent = "1.00X";
-          syncDeckUI();
-        };
-
-        body.append(readout, slider, rst);
-      });
-    };
-
-    // Jump +-10s
-    jumpKey.onclick = () => {
-      if (!state.currentId) return;
-      openDialog("SPRUNG", (body) => {
-        const list = document.createElement("div");
-        list.className = "dialog-list";
-
-        const b1 = document.createElement("button");
-        b1.className = "dialog-opt swoosh-btn";
-        b1.textContent = "-10 SEKUNDEN";
-        b1.onclick = () => {
-          audio.currentTime = Math.max(0, audio.currentTime - 10);
-          closeDialog();
-        };
-
-        const b2 = document.createElement("button");
-        b2.className = "dialog-opt swoosh-btn";
-        b2.textContent = "+10 SEKUNDEN";
-        b2.onclick = () => {
-          audio.currentTime = Math.min(audio.duration || audio.currentTime + 10, audio.currentTime + 10);
-          closeDialog();
-        };
-
-        list.append(b1, b2);
-        body.appendChild(list);
-      });
-    };
-
-    loopKey.onclick = () => {
-      const order = ["off", "all", "one"];
-      state.loopMode = order[(order.indexOf(state.loopMode) + 1) % order.length];
-      syncDeckUI();
-      toast(state.loopMode === "one" ? "LOOP SONG" : (state.loopMode === "all" ? "LOOP ALL" : "LOOP AUS"));
-    };
-
-    shuffleKey.onclick = () => {
-      state.shuffle = !state.shuffle;
-      syncDeckUI();
-      toast(state.shuffle ? "SHUFFLE AN" : "SHUFFLE AUS");
-    };
-
-    abKey.onclick = () => {
-      if (!state.currentId) return;
-      if (state.abStart === null) {
-        state.abStart = audio.currentTime;
-        abKey.classList.add("active");
-        abKey.textContent = "A→?";
-      } else if (state.abEnd === null) {
-        state.abEnd = Math.max(audio.currentTime, state.abStart + 0.5);
-        abKey.textContent = "A-B ✓";
-      } else {
-        state.abStart = null;
-        state.abEnd = null;
-        abKey.classList.remove("active");
-        abKey.textContent = "A-B";
-      }
-    };
-
-    playBtn.onclick = togglePlay;
-    nextBtn.onclick = () => nextSong(false);
-    prevBtn.onclick = prevSong;
-
-    function getDuration(url) {
+    function readDuration(url) {
       return new Promise((resolve) => {
-        const tmp = new Audio();
-        tmp.preload = "metadata";
-        tmp.src = url;
-        tmp.onloadedmetadata = () => resolve(isFinite(tmp.duration) ? tmp.duration : 0);
-        tmp.onerror = () => resolve(0);
+        const el = new Audio();
+        el.preload = "metadata";
+        el.src = url;
+        el.onloadedmetadata = () => resolve(isFinite(el.duration) ? el.duration : 0);
+        el.onerror = () => resolve(0);
       });
     }
 
     filePicker.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      let added = 0;
+      let count = 0;
       for (const file of files) {
         const url = URL.createObjectURL(file);
         const title = file.name.replace(/\.[^/.]+$/, "").trim();
-        const duration = await getDuration(url);
-        const rec = { id: uid(), title, duration, addedAt: Date.now() + added, blob: file };
+        const duration = await readDuration(url);
+        const rec = { id: uid(), title, duration, addedAt: Date.now() + count, blob: file };
         state.tracks.unshift({ ...rec, url });
-        await RetroStore.putTrack(rec);
-        added++;
+        await VinylStore.putTrack(rec);
+        count++;
       }
       filePicker.value = "";
-      syncDeckUI();
-      if (drawerBackdrop.classList.contains("open")) renderDrawerList();
-      toast(`+${added} SONG${added === 1 ? "" : "S"}`);
+      syncUI();
+      renderFullscreenSongs();
+      flash(`+${count}`);
       if (!state.currentId && state.tracks.length > 0) {
-        playTrackById(state.tracks[0].id);
+        selectAndPlay(state.tracks[0].id);
       }
     };
 
-    let seeking = false;
+    let scrubbing = false;
     seekBar.oninput = () => {
-      seeking = true;
+      scrubbing = true;
       if (audio.duration) {
-        curTimeEl.textContent = fmtTime((seekBar.value / 1000) * audio.duration);
+        curTime.textContent = fmt((seekBar.value / 1000) * audio.duration);
       }
     };
     seekBar.onchange = () => {
       if (audio.duration) {
         audio.currentTime = (seekBar.value / 1000) * audio.duration;
       }
-      seeking = false;
+      scrubbing = false;
     };
 
     audio.ontimeupdate = () => {
-      const t = currentTrack();
+      const t = getCurrent();
       const total = audio.duration || (t ? t.duration : 0) || 0;
       if (total > 0) {
-        if (state.abStart !== null && state.abEnd !== null && audio.currentTime >= state.abEnd) {
-          audio.currentTime = state.abStart;
-        }
-        if (!seeking) {
+        if (!scrubbing) {
           seekBar.value = Math.round((audio.currentTime / total) * 1000);
-          curTimeEl.textContent = fmtTime(audio.currentTime);
+          curTime.textContent = fmt(audio.currentTime);
         }
-        durTimeEl.textContent = fmtTime(total);
-        songDurReadout.textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(total)}`;
+        durTime.textContent = fmt(total);
+        stripElapsed.textContent = fmt(audio.currentTime);
+        stripTotal.textContent = fmt(total);
       }
     };
 
-    audio.onplay = syncDeckUI;
-    audio.onpause = syncDeckUI;
-    audio.onended = () => nextSong(true);
+    audio.onplay = syncUI;
+    audio.onpause = syncUI;
+    audio.onended = () => nextTrack(true);
 
     (async () => {
-      await RetroStore.init();
-      const saved = await RetroStore.getAllTracks();
+      await VinylStore.init();
+      const saved = await VinylStore.getAllTracks();
       if (saved.length > 0) {
         saved.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
         state.tracks = saved.map(r => ({ ...r, url: URL.createObjectURL(r.blob) }));
       }
-      syncDeckUI();
+      syncUI();
     })();
   </script>
 </body>
